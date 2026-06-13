@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-dq-light p-3 rounded-4 mb-4 shadow-sm text-center card-accent-orange">
+    <h4 class="fw-bold text-dq mb-0">DineQuick Restaurant</h4>
+    <p class="text-muted small mb-0">Table Allocation Connection: <strong class="text-dark">#{{ table_id }}</strong></p>
+</div>
+
+<ul class="nav nav-pills nav-fill bg-white p-1 rounded-pill shadow-sm mb-4" id="menuTabs" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active rounded-pill fw-bold" id="starters-tab" data-bs-toggle="tab" data-bs-target="#starters" type="button">Starters</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link rounded-pill fw-bold" id="mains-tab" data-bs-toggle="tab" data-bs-target="#mains" type="button">Mains</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link rounded-pill fw-bold" id="drinks-tab" data-bs-toggle="tab" data-bs-target="#drinks" type="button">Drinks</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="menuTabsContent">
+    <div class="tab-pane fade show active" id="starters">
+        <h5 class="fw-bold text-muted mb-3 uppercase font-monospace">Starters Menu</h5>
+        {% for item in starters %}
+            {% set outer_loop = loop %}
+            {% include 'partials/menu_item_card.html' %}
+        {% endfor %}
+    </div>
+    <div class="tab-pane fade" id="mains">
+        <h5 class="fw-bold text-muted mb-3 uppercase font-monospace">Mains Menu</h5>
+        {% for item in mains %}
+            {% set outer_loop = loop %}
+            {% include 'partials/menu_item_card.html' %}
+        {% endfor %}
+    </div>
+    <div class="tab-pane fade" id="drinks">
+        <h5 class="fw-bold text-muted mb-3 uppercase font-monospace">Drinks Menu</h5>
+        {% for item in drinks %}
+            {% set outer_loop = loop %}
+            {% include 'partials/menu_item_card.html' %}
+        {% endfor %}
+    </div>
+</div>
+
+<div class="sticky-bottom bg-white p-3 shadow-lg border-top rounded-top-4 d-flex justify-content-between align-items-center mt-5 mx-n3">
+    <div>
+        <span class="text-muted small">Selected Basket Metrics</span>
+        <h5 class="fw-bold m-0 text-dq" id="basketLabel">
+            {% if cart_count %}{{ cart_count }} items active{% else %}0 items active{% endif %}
+        </h5>
+    </div>
+    <a href="{{ url_for('view_cart') }}" class="btn btn-dq px-4 py-2 fw-bold rounded-pill shadow">
+        View Cart Container <i class="fa-solid fa-arrow-right ms-1"></i>
+    </a>
+</div>
+
+<script>
+function interactCart(itemId, actionType) {
+    fetch('/api/cart/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id: itemId, action: actionType })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success) {
+            // 1. Update the overall total summary badge at the bottom
+            document.getElementById('basketLabel').innerText = data.cart_count + " items active";
+            
+            // 2. Find and update the specific item quantity counter next to the buttons
+            // This looks for any element on the card displaying item quantities
+            const quantityContainer = document.querySelector(`[data-item-id="${itemId}"] .item-quantity-display`);
+            if (quantityContainer) {
+                // If your API returns the updated item-specific count (e.g., data.current_item_count)
+                if (data.current_item_count !== undefined) {
+                    quantityContainer.innerText = data.current_item_count > 0 ? 'x' + data.current_item_count : '';
+                } else {
+                    // Fallback calculation helper if backend only returns total global cart count
+                    let currentVal = parseInt(quantityContainer.innerText.replace('x', '')) || 0;
+                    if (actionType === 'add') currentVal++;
+                    if (actionType === 'remove' && currentVal > 0) currentVal--;
+                    
+                    quantityContainer.innerText = currentVal > 0 ? 'x' + currentVal : '';
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

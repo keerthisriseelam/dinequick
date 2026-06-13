@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dq mb-0"><i class="fa-solid fa-sliders"></i> DineQuick | Admin Dashboard</h2>
+    <span class="badge bg-dark px-3 py-2">Role: System Administrator</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-dq-light text-center p-3 rounded-3 card-accent-orange">
+            <i class="fa-solid fa-users fa-2x text-dq mb-2"></i>
+            <h3 class="fw-bold m-0">{{ total_users }}</h3>
+            <span class="text-muted small fw-semibold">Total Users</span>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-dq-light text-center p-3 rounded-3 card-accent-orange">
+            <i class="fa-solid fa-user-shield fa-2x text-dq mb-2"></i>
+            <h3 class="fw-bold m-0">{{ total_admins }}</h3>
+            <span class="text-muted small fw-semibold">Administrators</span>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-dq-light text-center p-3 rounded-3 card-accent-orange">
+            <i class="fa-solid fa-chair fa-2x text-dq mb-2"></i>
+            <h3 class="fw-bold m-0">{{ active_tables }}</h3>
+            <span class="text-muted small fw-semibold">Active Tables</span>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-dq-light text-center p-3 rounded-3 card-accent-orange">
+            <i class="fa-solid fa-indian-rupee-sign fa-2x text-dq mb-2"></i>
+            <h3 class="fw-bold m-0">₹{{ "{:,.1f}k".format(revenue/1000) if revenue >= 1000 else revenue }}</h3>
+            <span class="text-muted small fw-semibold">Today's Revenue</span>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-dq-light fw-bold text-dq">
+        <i class="fa-solid fa-user-plus me-1"></i> Create New User Profile
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_user') }}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Username</label>
+                <input type="text" name="username" class="form-control form-control-sm" placeholder="Enter username" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Email</label>
+                <input type="email" name="email" class="form-control form-control-sm" placeholder="Enter email" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Password</label>
+                <input type="password" name="password" class="form-control form-control-sm" placeholder="Enter password" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Role</label>
+                <select name="role" class="form-select form-select-sm">
+                    <option value="User">User</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Staff">Staff</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-sm btn-dq w-100 fw-bold"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-dq-light fw-bold text-dq d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-database me-1"></i> System Profiles Engine (SQLite)</span>
+        <span class="badge bg-white text-success border">Live Database</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted small">
+                <tr>
+                    <th class="ps-3"># ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th class="text-end pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <form method="POST" action="{{ url_for('update_user', user_id=user['id']) }}">
+                        <td class="ps-3 fw-bold text-dq">#{{ user['id'] }}</td>
+                        <td><input type="text" class="form-control form-control-sm border-0 bg-transparent fw-semibold" value="{{ user['username'] }}" readonly></td>
+                        <td><input type="email" name="email" class="form-control form-control-sm" value="{{ user['email'] }}"></td>
+                        <td>
+                            <select name="role" class="form-select form-select-sm w-auto">
+                                <option value="Admin" {% if user['role'] == 'Admin' %}selected{% endif %}>Admin</option>
+                                <option value="User" {% if user['role'] == 'User' %}selected{% endif %}>User</option>
+                                <option value="Staff" {% if user['role'] == 'Staff' %}selected{% endif %}>Staff</option>
+                            </select>
+                        </td>
+                        <td class="text-end pe-3">
+                            <div class="btn-group btn-group-sm">
+                                <button type="submit" class="btn btn-warning btn-sm text-white"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                                <button type="submit" formaction="{{ url_for('delete_user', user_id=user['id']) }}" class="btn btn-danger btn-sm" onclick="return confirm('Drop profile row permanently?')"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </div>
+                        </td>
+                    </form>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

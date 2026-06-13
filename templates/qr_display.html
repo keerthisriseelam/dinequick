@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="text-center mb-4">
+    <h2 class="fw-bold text-dq">Table Slots Matrix Dashboard</h2>
+    <p class="text-muted">Monitor physical layout capacity, check booking status, and prevent double table allocations.</p>
+</div>
+
+<div class="row g-3 justify-content-center">
+    {% for num in range(1, 9) %}
+    {% set t_id = 'T' ~ num %}
+    <div class="col-md-3">
+        {% if t_id in active_tables %}
+        <div class="card shadow-sm border border-success border-2 rounded-4 text-center p-3 bg-success bg-opacity-10">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-success px-2 py-1"><i class="fa-solid fa-lock me-1"></i> Booked</span>
+                <span class="fw-bold text-success">Slot #{{ t_id }}</span>
+            </div>
+            
+            <div class="p-3 rounded-3 d-inline-block mx-auto mb-3 text-success">
+                <i class="fa-solid fa-utensils fa-4x mt-2"></i>
+            </div>
+            
+            <button class="btn btn-sm btn-success w-100 fw-bold mb-2" 
+                    onclick="showStatus('{{ t_id }}', '{{ active_tables[t_id].order_id }}', '{{ active_tables[t_id].status }}', '{{ active_tables[t_id].total }}')">
+                <i class="fa-solid fa-circle-info"></i> View Status
+            </button>
+
+            <button class="btn btn-sm btn-outline-secondary w-100 fw-semibold" disabled>
+                <i class="fa-solid fa-ban"></i> Blocked (Active Session)
+            </button>
+        </div>
+        {% else %}
+        <div class="card shadow-sm border border-light rounded-4 text-center p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-secondary px-2 py-1"><i class="fa-solid fa-circle-check me-1"></i> Available</span>
+                <span class="fw-bold text-muted">Slot #{{ t_id }}</span>
+            </div>
+            
+            <div class="bg-light p-3 rounded-3 d-inline-block mx-auto mb-3" style="width: 120px; height: 120px;">
+                <i class="fa-solid fa-qrcode fa-4x text-muted mt-2"></i>
+            </div>
+
+            <button class="btn btn-sm btn-outline-secondary w-100 fw-semibold mb-2" onclick="alert('Table {{ t_id }} is currently empty and open for setup.')">
+                <i class="fa-solid fa-square-poll-horizontal"></i> Status: Clear
+            </button>
+            
+            <a href="/table/{{ t_id }}" target="_blank" class="btn btn-sm btn-outline-dq w-100 fw-bold">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Table Session
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-dark text-white rounded-top-4">
+                <h5 class="modal-title fw-bold" id="modalTableTitle">Table Live Configuration</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-start">
+                <div class="text-center mb-3">
+                    <i class="fa-solid fa-bell-concierge fa-3x text-success"></i>
+                </div>
+                <table class="table table-bordered mb-0">
+                    <tr>
+                        <th class="bg-light w-40">Active Order ID</th>
+                        <td id="modalOrderId" class="fw-bold text-dark"></td>
+                    </tr>
+                    <tr>
+                        <th class="bg-light">Workflow Status</th>
+                        <td><span id="modalOrderStatus" class="badge"></span></td>
+                    </tr>
+                    <tr>
+                        <th class="bg-light">Current Basket Total</th>
+                        <td class="fw-bold text-dq" id="modalOrderTotal"></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-dark w-100 fw-bold rounded-3" data-bs-dismiss="modal">Close Status View</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showStatus(tableId, orderId, status, total) {
+    document.getElementById('modalTableTitle').innerText = "Live Status — Table " + tableId;
+    document.getElementById('modalOrderId').innerText = "#" + orderId;
+    
+    let statusBadge = document.getElementById('modalOrderStatus');
+    statusBadge.innerText = status;
+    statusBadge.className = "badge"; // Reset styles
+    
+    if(status === 'Placed') statusBadge.classList.add('bg-warning', 'text-dark');
+    else if(status === 'Cooking') statusBadge.classList.add('bg-primary');
+    else statusBadge.classList.add('bg-success');
+    
+    document.getElementById('modalOrderTotal').innerText = "₹" + parseFloat(total).toFixed(2);
+    
+    // Fire up Bootstrap 5 custom program modal instance
+    var statusModal = new bootstrap.Modal(document.getElementById('statusModal'));
+    statusModal.show();
+}
+</script>
+{% endblock %}

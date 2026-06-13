@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-4">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4 text-center">
+                <div class="text-dq mb-2" style="font-size: 3rem;">
+                    <i class="fa-solid fa-cubes-stacked"></i>
+                </div>
+                <h3 class="fw-bold mb-1">DineQuick</h3>
+                <p class="text-muted small">QR Table Ordering System</p>
+                
+                <div class="d-flex justify-content-center gap-2 mb-4">
+                    <span class="badge bg-light text-dark border"><i class="fa-solid fa-mobile-screen"></i> Contactless</span>
+                    <span class="badge bg-light text-dark border"><i class="fa-solid fa-utensils"></i> Digital Menu</span>
+                    <span class="badge bg-light text-dark border"><i class="fa-solid fa-laptop"></i> Kitchen Display</span>
+                </div>
+
+                <form method="POST" action="{{ url_for('login') }}" class="text-start">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="fa-solid fa-user text-primary"></i> Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter your username" required>
+                        <div class="form-text text-muted font-monospace">Demo: admin / staff / user</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold"><i class="fa-solid fa-lock text-primary"></i> Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-dq w-100 py-2 fw-bold rounded-3">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In to Dashboard
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-top">
+                    <p class="small text-muted mb-0"><i class="fa-solid fa-qrcode"></i> Scan QR at your table to order</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="d-flex align-items-center mb-3">
+            <a href="{{ url_for('menu_browser') }}" class="text-dark me-3"><i class="fa-solid fa-arrow-left fa-lg"></i></a>
+            <h3 class="fw-bold m-0 text-dq">Your Order Manifest</h3>
+        </div>
+        <p class="text-muted small">Reviewing Table Allocation Basket: <strong>#{{ table_id }}</strong></p>
+
+        {% if not cart_items %}
+        <div class="card shadow-sm border-0 p-5 text-center rounded-4">
+            <i class="fa-solid fa-basket-shopping text-muted fa-3x mb-3"></i>
+            <h5>Your cart structure contains no items.</h5>
+            <a href="{{ url_for('menu_browser') }}" class="btn btn-dq mt-3 rounded-pill">Browse Items Menu</a>
+        </div>
+        {% else %}
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-body p-4">
+                {% for item in cart_items %}
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                    <div>
+                        <h6 class="fw-bold mb-0">{{ item.name }}</h6>
+                        <span class="text-muted small">₹{{ item.price }} each</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="fw-bold">×{{ item.qty }}</span>
+                        <span class="fw-bold text-dark">₹{{ item.line_total }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="pt-2 small">
+                    <div class="d-flex justify-content-between text-muted mb-1">
+                        <span>Subtotal Aggregate</span>
+                        <span>₹{{ subtotal }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted mb-1">
+                        <span>CGST Tax Configuration Mapping</span>
+                        <span>₹{{ cgst }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted mb-2">
+                        <span>SGST Tax Configuration Mapping</span>
+                        <span>₹{{ sgst }}</span>
+                    </div>
+                    {% if service_charge > 0 %}
+                    <div class="d-flex justify-content-between text-muted mb-2">
+                        <span>Service Charge</span>
+                        <span>₹{{ service_charge }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between border-top pt-2 fw-bold text-dark fs-5">
+                        <span>Total Due</span>
+                        <span class="text-dq">₹{{ total }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('place_order') }}">
+            <button type="submit" class="btn btn-dq btn-lg w-100 fw-bold rounded-4 shadow py-3">
+                <i class="fa-solid fa-fire-burner me-2"></i> Place Order directly to Kitchen
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

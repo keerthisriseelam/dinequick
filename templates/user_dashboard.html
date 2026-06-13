@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4 justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <div class="bg-dq-light text-dq rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-user fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold m-0">{{ user['username'] }}</h4>
+                    <span class="badge bg-dark mt-1 px-3">{{ user['role'] }}</span>
+                </div>
+
+                <form method="POST" action="{{ url_for('user_dashboard') }}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Update Email Address</label>
+                        <input type="email" name="email" class="form-control" value="{{ user['email'] }}" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Change Profile Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" minlength="6">
+                        <div class="form-text text-muted">Minimum 6 characters recommended.</div>
+                    </div>
+                    <button type="submit" class="btn btn-dq w-100 fw-bold rounded-3">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

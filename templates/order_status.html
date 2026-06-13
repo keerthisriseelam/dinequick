@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <div class="card shadow border-0 rounded-4 p-4 card-accent-orange mb-4">
+            <span class="text-muted small uppercase font-monospace">Tracking Matrix Record Ticket</span>
+            <h3 class="fw-bold text-dark mt-1">Order #{{ order.id }}</h3>
+            <div class="badge bg-dq-light text-dq border px-3 py-2 my-2 align-self-center">Table Reference: {{ order.table_id }}</div>
+            
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-between align-items-center position-relative my-4 px-2">
+                
+                <div class="text-center z-3">
+                    <div class="rounded-circle bg-{{ 'success text-white' if order.status in ['Placed','Cooking','Ready','Served'] else 'light' }} d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px; margin: 0 auto;">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <span class="small fw-bold d-block mt-1">Placed</span>
+                </div>
+
+                <div class="text-center z-3">
+                    <div class="rounded-circle bg-{{ 'success text-white' if order.status in ['Cooking','Ready','Served'] else 'light' }} d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px; margin: 0 auto;">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                    <span class="small fw-bold d-block mt-1">Cooking</span>
+                </div>
+
+                <div class="text-center z-3">
+                    <div class="rounded-circle bg-{{ 'success text-white' if order.status in ['Ready','Served'] else 'light' }} d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px; margin: 0 auto;">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <span class="small fw-bold d-block mt-1">Ready</span>
+                </div>
+
+                <div class="text-center z-3">
+                    <div class="rounded-circle bg-{{ 'success text-white' if order.status == 'Served' else 'light' }} d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px; margin: 0 auto;">
+                        <i class="fa-solid fa-plate-wheat"></i>
+                    </div>
+                    <span class="small fw-bold d-block mt-1">Served</span>
+                </div>
+            </div>
+
+            <div class="bg-light p-3 rounded-3 text-start mb-3">
+                <h6 class="fw-bold mb-2">Items Processing:</h6>
+                <ul class="list-unstyled mb-0 small">
+                    {% for item in items %}
+                    <li><i class="fa-solid fa-circle-check text-success me-2"></i> {{ item.quantity }} × {{ item.item_name }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <span class="fw-bold text-muted">Bill total paid/due</span>
+                <span class="fs-4 fw-bold text-dq">₹{{ order.total }}</span>
+            </div>
+        </div>
+
+        <a href="{{ url_for('menu_browser') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fa-solid fa-rotate"></i> Refresh State Tracker</a>
+    </div>
+</div>
+
+<script>
+    setTimeout(function(){ window.location.reload(); }, 10000); // 10s state synchronization loops
+</script>
+{% endblock %}
